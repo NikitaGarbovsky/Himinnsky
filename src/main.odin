@@ -1,9 +1,10 @@
 package main
 
-import "renderer"
-
+import "app"
 
 main :: proc()
 {
-    renderer.initRenderer()
+    ok := app.init()
+    if ok do app.run()
+    app.shutdown()
 }

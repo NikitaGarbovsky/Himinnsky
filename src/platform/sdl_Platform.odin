@@ -10,21 +10,21 @@ Platform :: struct {
 	windowWidth, windowHeight : i32,
 }
 
-init :: proc(_platformO : ^Platform) {
+init :: proc(_p : ^Platform) {
 	ok := sdl.Init({.VIDEO, .EVENTS}); assert(ok)
 
 	flags := sdl.WindowFlags {
 		.RESIZABLE,
 	}
 
-	_platformO.window = sdl.CreateWindow("2DOdinGameEngine", 1920, 1080, flags); assert(_platformO.window != nil)
+	_p.window = sdl.CreateWindow("Himinnsky", 1920, 1080, flags); assert(_p.window != nil)
 
-	_platformO.gpu = sdl.CreateGPUDevice({.SPIRV}, true, nil); assert(_platformO.gpu != nil)
-	ok = sdl.ClaimWindowForGPUDevice(_platformO.gpu, _platformO.window); assert(ok)
+	_p.gpu = sdl.CreateGPUDevice({.SPIRV}, true, nil); assert(_p.gpu != nil)
+	ok = sdl.ClaimWindowForGPUDevice(_p.gpu, _p.window); assert(ok)
 
-	_platformO.running = true
-	_platformO.windowWidth = 1920
-	_platformO.windowHeight = 1080 
+	_p.running = true
+	_p.windowWidth = 1920
+	_p.windowHeight = 1080 
 
 	fmt.printfln("--- Platform & Window Initialized Successfully.")
 }

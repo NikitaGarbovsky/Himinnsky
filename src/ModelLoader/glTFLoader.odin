@@ -246,3 +246,35 @@ upload_mesh :: proc(m: ^Mesh)
 
     gl.BindVertexArray(0)
 }
+
+spawn_model :: proc(_path: string) {
+    start := glfw.GetTime()
+
+    model, ok := load_gltf(_path)
+
+    end := glfw.GetTime()
+    load_time_ms := (end - start) * 1000.0
+
+    if !ok {
+        fmt.printf("glTF load FAILED: %s (%.2f ms)\n", _path, load_time_ms)
+        return
+    }
+
+    fmt.printf("glTF load SUCCESS: %s (%.2f ms)\n", _path, load_time_ms)
+
+    spawn_pos := CameraPos + CameraLookDir * 375.0   // Spawn slightly infront of the camera
+
+    new_obj := renderObject{
+        vbo = model.mesh[0].vbo,
+        vao = model.mesh[0].vao,
+        ebo = model.mesh[0].ebo,
+        objVertices = slice.clone(model.mesh[0].vertices[:]),
+        objIndices = slice.clone(model.mesh[0].indices[:]),
+        textures = slice.clone(model.textures[:]),
+        objPosition = spawn_pos,
+        localMat = model.mesh[0].transform,
+        objScale = lm.vec3(1)
+    }
+
+    append(&currentlyRenderedObjects, new_obj)
+}   

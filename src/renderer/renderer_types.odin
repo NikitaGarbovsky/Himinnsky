@@ -1,10 +1,25 @@
 package renderer
 
-import "vendor:glfw"
 import lm "core:math/linalg/glsl"
+import sdl "vendor:sdl3"
 
-// The main glfw window
-window : glfw.WindowHandle
+//
+// Type definitions for the renderer.
+//
+
+Renderer :: struct {
+    gpu : ^sdl.GPUDevice,
+    window : ^sdl.Window,
+
+    cmd_buf : ^sdl.GPUCommandBuffer,
+    swapchain_tex : ^sdl.GPUTexture,
+    render_pass : ^sdl.GPURenderPass,
+
+    clear_color :[4]f32,
+    viewport_size : [2]int,
+    
+    wireframe_enabled : bool 
+}
 
 TimeSinceAppStart : f32 = 0.0
 lastFrameTime: f32 = 0.0
@@ -19,14 +34,10 @@ CurrentEditorMode : EditorMode = .FreeCam
 
 transitioningToFreeCam : bool
 
-WindowWidth, WindowHeight : i32 = 1920, 1080
-
-wireframe_enabled : bool 
-
 // A dynamic array holding all currently rendered objects 
-currentlyRenderedObjects : #soa[dynamic]renderObject
+currentlyRenderedObjects : #soa[dynamic]renderableObject
 
-renderObject :: struct {
+renderableObject :: struct {
     vbo, vao, ebo : u32,
     objVertices : []f32,
     objIndices : []u32,
