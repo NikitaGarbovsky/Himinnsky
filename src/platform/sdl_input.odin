@@ -3,7 +3,14 @@ package platform
 import sdl "vendor:sdl3"
 
 ///
-/// Manages all the input. Detection, consumption in the main loop, and execution.
+/// Manages all the polling input. Detection, consumption in the main loop, and execution.
+///
+/// How it works:
+/// 1. Input actions are declared, they each have their own button state, this is held in InputState.
+/// 2. KEY_BINDINGS maps the input actions to the sdl3 hardware scancodes.
+/// 3. At the start of the update loop, sdl input events are detected, and InputState is updated.
+/// 4. Any input that was detected is stored seperated then consumed.
+/// 5. Finally the stored input is used to execute application functionality.
 ///
 
 // The specified input actions of the application.
@@ -82,16 +89,18 @@ process_sdl_events :: proc(
 consume_input_actions :: proc(_is : ^InputState) -> InputState {
 	out := _is^
 
-	for a in InputAction {
-		out.actions[a].pressed = _is.pending[a].pressed
-		out.actions[a].released = _is.pending[a].released
-		_is.pending[a] = {}
+	for ia in InputAction {
+		out.actions[ia].pressed = _is.pending[ia].pressed
+		out.actions[ia].released = _is.pending[ia].released
+		_is.pending[ia] = {}
 	}
 	return out
 }
 
 // Executes whatever the input action is suppose to do in the application.
 execute_input_action :: proc(_ia : InputAction, _p : ^Platform) {
+
+	// Stop the application if escape is hit.
 	if _ia == .escape {
 		_p.running = false
 	}
