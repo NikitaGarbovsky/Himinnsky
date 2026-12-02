@@ -63,6 +63,7 @@ end_frame :: proc(_r : ^Renderer) {
     _r.swapchain_tex = nil
 }
 
+// Helper to end any existing render passes before starting a new one.
 end_render_pass :: proc(_r : ^Renderer) {
     if _r.render_pass != nil { 
         sdl.EndGPURenderPass(_r.render_pass)

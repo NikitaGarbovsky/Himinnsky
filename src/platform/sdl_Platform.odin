@@ -8,6 +8,7 @@ Platform :: struct {
 	gpu : ^sdl.GPUDevice,
 	running : bool,
 	windowWidth, windowHeight : i32,
+	input_state : InputState,
 }
 
 init :: proc(_p : ^Platform) {

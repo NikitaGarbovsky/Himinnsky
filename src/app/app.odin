@@ -1,9 +1,11 @@
+#+vet explicit-allocators
+
 package app
 
 import "core:log"
-import "vendor:sdl3"
 import "../renderer"
 import "../platform"
+import "core:fmt"
 
 init :: proc() -> bool {
 	platform.init(&platformObject)
@@ -17,48 +19,38 @@ run :: proc() {
 		update(&platformObject)
 		render(&rendererObject)
 
-		// Clears the temp allocator at the end of the frame.
     	free_all(context.temp_allocator)
 	}
 }
 
-update :: proc(_platformO : ^platform.Platform)
+
+update :: proc(_p : ^platform.Platform)
 {
-	ev : sdl3.Event
-	for sdl3.PollEvent(&ev) 	{
-		#partial switch ev.type {
-			case .QUIT:
-				_platformO.running = false
+	platform.process_sdl_events(_p)
+
+	tick_input : platform.InputState = platform.consume_input_actions(&_p.input_state)
+
+	// Loop through any pending inputs that have occured this frame,
+	for button, ia in tick_input.pending {
+		if button.pressed { // if pressed output it to the console.
+			button_name := fmt.tprint(ia)
+			fmt.printfln("Button Pressed: %s", button_name) 
+			platform.execute_input_action(ia, _p)
 		}
 	}
-    // // Update time values that are used throughout the application
-    // TimeSinceAppStart = f32(glfw.GetTime())
-    // deltaTime = TimeSinceAppStart - lastFrameTime
-    // lastFrameTime = TimeSinceAppStart
 
-    // // Update each render objects model matrix
-    // for &renderedObject, i in currentlyRenderedObjects
-    // {
-    //     renderedObject.objScale = lm.vec3(100)
-    //     T := lm.mat4Translate(renderedObject.objPosition)
-    //     R := lm.mat4Rotate({0,1,0}, lm.radians(renderedObject.objRotation.y))
-    //     S := lm.mat4Scale(renderedObject.objScale)
-
-    //     renderedObject.modelMat = T * R * S * renderedObject.localMat
-    // }
-
-    // glfw.PollEvents()
-
-    // updateCamera()
+    platform.reset_input_state(&_p.input_state)
 }
 
 render :: proc(_r : ^renderer.Renderer) {
-	ok := renderer.begin_frame(_r, _r.viewport_size) // TODO: handle failed begin frame
+	ok := renderer.begin_frame(_r, _r.viewport_size) 
+
 	if !ok {
 		log.error("Begin frame failed")
 		renderer.end_frame(_r)
 		return
 	}
+
 	renderer.begin_render_pass(_r)
 	renderer.end_frame(_r)
 }
